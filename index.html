@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台語課程 — 錄音作業繳交系統</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #f3f7f5;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      50% { transform: scale(1.15); opacity: 0.3; }
+      100% { transform: scale(0.95); opacity: 0.7; }
+    }
+    .recording-dot {
+      animation: pulse-ring 1.4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 pb-12">
+
+  <!-- 頂部標題列 -->
+  <header class="bg-gradient-to-r from-teal-700 to-emerald-600 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-6">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <span class="inline-block bg-white/20 text-xs font-semibold px-2.5 py-1 rounded-full mb-1">本土語文（臺灣台語）線上作業</span>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-wide">台語錄音作業繳交系統</h1>
+        </div>
+        <div class="text-right text-sm text-teal-100">
+          <p>指導老師：妤萍老師</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 頁籤切換 -->
+  <main class="max-w-3xl mx-auto px-4 mt-6">
+    <div class="flex rounded-xl bg-white p-1.5 shadow-sm border border-slate-200 mb-6">
+      <button id="tab-submit" onclick="switchTab('submit')" class="flex-1 py-2.5 text-sm sm:text-base font-bold rounded-lg bg-teal-600 text-white transition">
+        🎙️ 繳交錄音作業
+      </button>
+      <button id="tab-query" onclick="switchTab('query')" class="flex-1 py-2.5 text-sm sm:text-base font-bold rounded-lg text-slate-600 hover:bg-slate-100 transition">
+        🔍 查詢繳交狀態
+      </button>
+    </div>
+
+    <!-- 分頁一：繳交表單 -->
+    <div id="section-submit">
+      <form id="homeworkForm" class="space-y-6">
+        
+        <!-- 學生基本資料卡片 -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <h2 class="text-lg font-bold text-teal-800 border-b border-slate-100 pb-3 mb-4 flex items-center gap-2">
+            <span>👤</span> 第一步：填寫學生基本資料
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="className" class="block text-sm font-semibold text-slate-700 mb-1">班級 <span class="text-red-500">*</span></label>
+              <input type="text" id="className" required placeholder="例如：301 或 三年一班"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-base" />
+            </div>
+            <div>
+              <label for="seatNumber" class="block text-sm font-semibold text-slate-700 mb-1">座號 <span class="text-red-500">*</span></label>
+              <input type="text" id="seatNumber" required placeholder="例如：05 或 5"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-base" />
+            </div>
+            <div>
+              <label for="studentName" class="block text-sm font-semibold text-slate-700 mb-1">學生姓名 <span class="text-red-500">*</span></label>
+              <input type="text" id="studentName" required placeholder="請輸入真實姓名"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-base" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 作業一：台語歌曲 -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <div class="flex items-start justify-between border-b border-slate-100 pb-3 mb-4">
+            <div>
+              <span class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded-md mb-1">作業一</span>
+              <h2 class="text-lg font-bold text-slate-800">🎵 台語歌曲錄音</h2>
+              <p class="text-xs text-slate-500 mt-0.5">可直接按下「開始錄音」，或上傳已錄好的音訊檔案（m4a, mp3, wav, webm 等）</p>
+            </div>
+            <span id="badge-task1" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">尚未準備</span>
+          </div>
+
+          <!-- 錄音與上傳控制列 -->
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="btn-record-1" onclick="toggleRecording(1)"
+              class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm transition">
+              <span id="dot-1" class="w-2.5 h-2.5 rounded-full bg-white"></span>
+              <span id="btn-record-text-1">開始現場錄音</span>
+            </button>
+
+            <span class="text-xs text-slate-400">或</span>
+
+            <label class="cursor-pointer flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+              <span>📁 選擇音檔上傳</span>
+              <input type="file" id="file-input-1" accept="audio/*" class="hidden" onchange="handleFileUpload(1, event)" />
+            </label>
+
+            <span id="timer-1" class="hidden text-sm font-mono font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-lg">00:00</span>
+          </div>
+
+          <!-- 試聽區 -->
+          <div id="preview-box-1" class="hidden mt-4 p-4 rounded-xl bg-teal-50/70 border border-teal-200">
+            <div class="flex items-center justify-between mb-2">
+              <span id="file-label-1" class="text-xs font-semibold text-teal-800 truncate max-w-[70%]">已就緒音檔</span>
+              <button type="button" onclick="clearAudio(1)" class="text-xs text-rose-600 hover:underline font-semibold">🗑️ 清除重錄</button>
+            </div>
+            <audio id="audio-player-1" controls class="w-full h-10"></audio>
+          </div>
+        </div>
+
+        <!-- 作業二：台語唸電話號碼 -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <div class="flex items-start justify-between border-b border-slate-100 pb-3 mb-4">
+            <div>
+              <span class="inline-block bg-sky-100 text-sky-800 text-xs font-bold px-2.5 py-0.5 rounded-md mb-1">作業二</span>
+              <h2 class="text-lg font-bold text-slate-800">📞 台語唸電話號碼錄音</h2>
+              <p class="text-xs text-slate-500 mt-0.5">可直接按下「開始錄音」，或上傳已錄好的音訊檔案</p>
+            </div>
+            <span id="badge-task2" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">尚未準備</span>
+          </div>
+
+          <!-- 錄音與上傳控制列 -->
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="btn-record-2" onclick="toggleRecording(2)"
+              class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm transition">
+              <span id="dot-2" class="w-2.5 h-2.5 rounded-full bg-white"></span>
+              <span id="btn-record-text-2">開始現場錄音</span>
+            </button>
+
+            <span class="text-xs text-slate-400">或</span>
+
+            <label class="cursor-pointer flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+              <span>📁 選擇音檔上傳</span>
+              <input type="file" id="file-input-2" accept="audio/*" class="hidden" onchange="handleFileUpload(2, event)" />
+            </label>
+
+            <span id="timer-2" class="hidden text-sm font-mono font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-lg">00:00</span>
+          </div>
+
+          <!-- 試聽區 -->
+          <div id="preview-box-2" class="hidden mt-4 p-4 rounded-xl bg-teal-50/70 border border-teal-200">
+            <div class="flex items-center justify-between mb-2">
+              <span id="file-label-2" class="text-xs font-semibold text-teal-800 truncate max-w-[70%]">已就緒音檔</span>
+              <button type="button" onclick="clearAudio(2)" class="text-xs text-rose-600 hover:underline font-semibold">🗑️ 清除重錄</button>
+            </div>
+            <audio id="audio-player-2" controls class="w-full h-10"></audio>
+          </div>
+        </div>
+
+        <!-- 送出按鈕 -->
+        <div class="pt-2">
+          <button type="submit" id="submitBtn"
+            class="w-full py-4 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-lg shadow-lg shadow-teal-600/20 transition flex items-center justify-center gap-2">
+            <span>🚀 確認送出作業至老師雲端</span>
+          </button>
+          <p class="text-center text-xs text-slate-500 mt-2">提醒：可兩份作業一起繳交，也可分次單獨補交其中一份。</p>
+        </div>
+      </form>
+
+      <!-- 提交成功憑證區 -->
+      <div id="receiptCard" class="hidden mt-6 bg-white rounded-2xl p-6 sm:p-8 shadow-md border-2 border-emerald-500">
+        <div class="text-center mb-5">
+          <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-3">✅</div>
+          <h3 class="text-2xl font-bold text-emerald-800">作業繳交成功！</h3>
+          <p class="text-sm text-slate-600 mt-1">您的錄音檔案已安全傳送至妤萍老師的雲端硬碟。</p>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-4 space-y-2.5 text-sm border border-slate-200">
+          <div class="flex justify-between">
+            <span class="text-slate-500">繳交學生：</span>
+            <span id="rec-student" class="font-bold text-slate-800"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">繳交時間：</span>
+            <span id="rec-time" class="font-mono text-slate-700"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">作業一（台語歌曲）：</span>
+            <span id="rec-task1" class="font-bold"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">作業二（台語唸電話號碼）：</span>
+            <span id="rec-task2" class="font-bold"></span>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap gap-3 justify-center">
+          <button type="button" id="dl-btn-1" onclick="downloadBackup(1)" class="hidden px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+            ⬇️ 下載作業一備份
+          </button>
+          <button type="button" id="dl-btn-2" onclick="downloadBackup(2)" class="hidden px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+            ⬇️ 下載作業二備份
+          </button>
+          <button type="button" onclick="resetForNext()" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">
+            繼續繳交 / 下一位同學
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分頁二：查詢繳交狀態 -->
+    <div id="section-query" class="hidden">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold text-teal-800 mb-2">🔍 查詢雲端繳交紀錄</h2>
+        <p class="text-sm text-slate-500 mb-5">輸入班級與座號，直接連線老師的雲端試算表確認是否已成功登錄。</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">班級</label>
+            <input type="text" id="queryClass" placeholder="例如：301"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">座號</label>
+            <input type="text" id="querySeat" placeholder="例如：05"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <button type="button" id="queryBtn" onclick="checkSubmissionStatus()"
+          class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-base transition">
+          查詢繳交狀態
+        </button>
+
+        <!-- 查詢結果顯示區 -->
+        <div id="queryResult" class="hidden mt-6 p-5 rounded-xl border"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ✅ 已綁定妤萍老師的 Google Apps Script 雲端接收網址
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwRH5bwcDXfWBuZ2hjF60cTaE7WSdt71cLC6HiCbdKXaT_jzsD42_i-UEH_ny8K3DOB/exec";
+
+    // 儲存兩份作業的音訊資料 { blob, mimeType, ext, fileName }
+    const audioData = { 1: null, 2: null };
+    const mediaRecorders = { 1: null, 2: null };
+    const recordingChunks = { 1: [], 2: [] };
+    const timerIntervals = { 1: null, 2: null };
+    const recordSeconds = { 1: 0, 2: 0 };
+
+    // 切換分頁
+    function switchTab(tab) {
+      const isSubmit = tab === 'submit';
+      document.getElementById('section-submit').classList.toggle('hidden', !isSubmit);
+      document.getElementById('section-query').classList.toggle('hidden', isSubmit);
+
+      document.getElementById('tab-submit').className = isSubmit
+        ? 'flex-1 py-2.5 text-sm sm:text-base font-bold rounded-lg bg-teal-600 text-white transition'
+        : 'flex-1 py-2.5 text-sm sm:text-base font-bold rounded-lg text-slate-600 hover:bg-slate-100 transition';
+
+      document.getElementById('tab-query').className = !isSubmit
+        ? 'flex-1 py-2.5 text-sm sm:text-base font-bold rounded-lg bg-teal-600 text-white transition'
+        : 'flex-1 py-2.5 text-sm sm:text-base font-bold rounded-lg text-slate-600 hover:bg-slate-100 transition';
+    }
+
+    // 現場錄音切換
+    async function toggleRecording(taskNum) {
+      if (mediaRecorders[taskNum] && mediaRecorders[taskNum].state === 'recording') {
+        mediaRecorders[taskNum].stop();
+        return;
+      }
+
+      // 若另一題正在錄音，先停止
+      const otherTask = taskNum === 1 ? 2 : 1;
+      if (mediaRecorders[otherTask] && mediaRecorders[otherTask].state === 'recording') {
+        mediaRecorders[otherTask].stop();
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? 'audio/webm;codecs=opus'
+          : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : 'audio/webm');
+        const ext = mimeType.includes('mp4') ? 'm4a' : 'webm';
+
+        const recorder = new MediaRecorder(stream, { mimeType });
+        mediaRecorders[taskNum] = recorder;
+        recordingChunks[taskNum] = [];
+
+        recorder.ondataavailable = (e) => {
+          if (e.data.size > 0) recordingChunks[taskNum].push(e.data);
+        };
+
+        recorder.onstop = () => {
+          clearInterval(timerIntervals[taskNum]);
+          stream.getTracks().forEach(track => track.stop());
+
+          const blob = new Blob(recordingChunks[taskNum], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          audioData[taskNum] = {
+            blob: blob,
+            mimeType: mimeType.split(';')[0],
+            ext: ext,
+            fileName: `現場錄音_${recordSeconds[taskNum]}秒.${ext}`
+          };
+
+          updateAudioUI(taskNum, url, audioData[taskNum].fileName);
+          resetRecordButtonUI(taskNum);
+        };
+
+        recorder.start();
+        startRecordButtonUI(taskNum);
+
+      } catch (err) {
+        alert("無法啟動麥克風！請確認瀏覽器已允許麥克風權限，或改用「選擇音檔上傳」。
+錯誤訊息：" + err.message);
+      }
+    }
+
+    function startRecordButtonUI(taskNum) {
+      const btn = document.getElementById(`btn-record-${taskNum}`);
+      const dot = document.getElementById(`dot-${taskNum}`);
+      const txt = document.getElementById(`btn-record-text-${taskNum}`);
+      const timer = document.getElementById(`timer-${taskNum}`);
+
+      btn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
+      btn.classList.add('bg-slate-800', 'hover:bg-slate-900');
+      dot.classList.add('recording-dot', 'bg-rose-500');
+      dot.classList.remove('bg-white');
+      txt.textContent = '停止錄音';
+
+      recordSeconds[taskNum] = 0;
+      timer.textContent = '00:00';
+      timer.classList.remove('hidden');
+
+      timerIntervals[taskNum] = setInterval(() => {
+        recordSeconds[taskNum]++;
+        const mins = String(Math.floor(recordSeconds[taskNum] / 60)).padStart(2, '0');
+        const secs = String(recordSeconds[taskNum] % 60).padStart(2, '0');
+        timer.textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function resetRecordButtonUI(taskNum) {
+      const btn = document.getElementById(`btn-record-${taskNum}`);
+      const dot = document.getElementById(`dot-${taskNum}`);
+      const txt = document.getElementById(`btn-record-text-${taskNum}`);
+      const timer = document.getElementById(`timer-${taskNum}`);
+
+      btn.classList.add('bg-rose-600', 'hover:bg-rose-700');
+      btn.classList.remove('bg-slate-800', 'hover:bg-slate-900');
+      dot.classList.remove('recording-dot', 'bg-rose-500');
+      dot.classList.add('bg-white');
+      txt.textContent = '重新錄音';
+      timer.classList.add('hidden');
+    }
+
+    // 處理本地檔案上傳
+    function handleFileUpload(taskNum, event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      // 限制單檔 20MB 以避免 GAS 傳輸逾時
+      if (file.size > 20 * 1024 * 1024) {
+        alert("音訊檔案過大（超過 20MB），請壓縮後再上傳或直接使用現場錄音功能。");
+        event.target.value = "";
+        return;
+      }
+
+      const ext = file.name.split('.').pop() || 'mp3';
+      const url = URL.createObjectURL(file);
+      audioData[taskNum] = {
+        blob: file,
+        mimeType: file.type || 'audio/mpeg',
+        ext: ext,
+        fileName: file.name
+      };
+
+      updateAudioUI(taskNum, url, file.name);
+    }
+
+    // 更新試聽介面與徽章
+    function updateAudioUI(taskNum, objectUrl, labelText) {
+      document.getElementById(`preview-box-${taskNum}`).classList.remove('hidden');
+      document.getElementById(`file-label-${taskNum}`).textContent = `✅ ${labelText}`;
+      document.getElementById(`audio-player-${taskNum}`).src = objectUrl;
+
+      const badge = document.getElementById(`badge-task${taskNum}`);
+      badge.textContent = '已準備就緒';
+      badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+    }
+
+    // 清除音檔
+    function clearAudio(taskNum) {
+      audioData[taskNum] = null;
+      document.getElementById(`preview-box-${taskNum}`).classList.add('hidden');
+      document.getElementById(`audio-player-${taskNum}`).src = '';
+      document.getElementById(`file-input-${taskNum}`).value = '';
+      document.getElementById(`btn-record-text-${taskNum}`).textContent = '開始現場錄音';
+
+      const badge = document.getElementById(`badge-task${taskNum}`);
+      badge.textContent = '尚未準備';
+      badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500';
+    }
+
+    // Blob 轉 Base64
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const base64String = reader.result.split(',')[1];
+          resolve(base64String);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    // 表單送出至 Google Apps Script
+    document.getElementById('homeworkForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const className = document.getElementById('className').value.trim();
+      const seatNumber = document.getElementById('seatNumber').value.trim();
+      const studentName = document.getElementById('studentName').value.trim();
+
+      if (!className || !seatNumber || !studentName) {
+        alert("請完整填寫「班級」、「座號」與「學生姓名」！全");
+        return;
+      }
+
+      if (!audioData[1] && !audioData[2]) {
+        alert("請至少完成「作業一」或「作業二」其中一項錄音再送出！");
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> <span>正在上傳音檔至老師雲端，請稍候...</span>`;
+
+      try {
+        const payload = {
+          className,
+          seatNumber,
+          studentName,
+          task1: null,
+          task2: null
+        };
+
+        if (audioData[1]) {
+          payload.task1 = {
+            base64: await blobToBase64(audioData[1].blob),
+            mimeType: audioData[1].mimeType,
+            ext: audioData[1].ext
+          };
+        }
+
+        if (audioData[2]) {
+          payload.task2 = {
+            base64: await blobToBase64(audioData[2].blob),
+            mimeType: audioData[2].mimeType,
+            ext: audioData[2].ext
+          };
+        }
+
+        // 使用 text/plain 避免 CORS 預檢請求問題，GAS doPost 可正常解析 JSON
+        const response = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          showReceipt(className, seatNumber, studentName, result.timestamp);
+        } else {
+          throw new Error(result.message || "伺服器回傳錯誤");
+        }
+
+      } catch (err) {
+        alert("上傳過程中發生問題，請檢查網路連線或確認老師的雲端網址權限設定。
+詳細訊息：" + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<span>🚀 確認送出作業至老師雲端</span>`;
+      }
+    });
+
+    // 顯示提交成功憑證
+    function showReceipt(className, seatNumber, studentName, timestamp) {
+      document.getElementById('homeworkForm').classList.add('hidden');
+      const card = document.getElementById('receiptCard');
+      card.classList.remove('hidden');
+
+      document.getElementById('rec-student').textContent = `${className} 班 ${seatNumber} 號 ${studentName}`;
+      document.getElementById('rec-time').textContent = timestamp || new Date().toLocaleString('zh-TW');
+
+      const t1El = document.getElementById('rec-task1');
+      if (audioData[1]) {
+        t1El.textContent = '✅ 已成功上傳';
+        t1El.className = 'font-bold text-emerald-600';
+        document.getElementById('dl-btn-1').classList.remove('hidden');
+      } else {
+        t1El.textContent = '— 本次未繳交';
+        t1El.className = 'font-semibold text-slate-400';
+        document.getElementById('dl-btn-1').classList.add('hidden');
+      }
+
+      const t2El = document.getElementById('rec-task2');
+      if (audioData[2]) {
+        t2El.textContent = '✅ 已成功上傳';
+        t2El.className = 'font-bold text-emerald-600';
+        document.getElementById('dl-btn-2').classList.remove('hidden');
+      } else {
+        t2El.textContent = '— 本次未繳交';
+        t2El.className = 'font-semibold text-slate-400';
+        document.getElementById('dl-btn-2').classList.add('hidden');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 下載本地備份
+    function downloadBackup(taskNum) {
+      const item = audioData[taskNum];
+      if (!item) return;
+      const c = document.getElementById('className').value.trim();
+      const s = document.getElementById('seatNumber').value.trim();
+      const n = document.getElementById('studentName').value.trim();
+      const title = taskNum === 1 ? '1台語歌曲' : '2台語唸電話號碼';
+
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(item.blob);
+      a.download = `${c}_${s}_${n}_${title}.${item.ext}`;
+      a.click();
+    }
+
+    // 重置表單給下一位同學
+    function resetForNext() {
+      clearAudio(1);
+      clearAudio(2);
+      document.getElementById('seatNumber').value = '';
+      document.getElementById('studentName').value = '';
+      document.getElementById('receiptCard').classList.add('hidden');
+      document.getElementById('homeworkForm').classList.remove('hidden');
+    }
+
+    // 查詢雲端繳交狀態
+    async function checkSubmissionStatus() {
+      const c = document.getElementById('queryClass').value.trim();
+      const s = document.getElementById('querySeat').value.trim();
+      const resBox = document.getElementById('queryResult');
+      const btn = document.getElementById('queryBtn');
+
+      if (!c || !s) {
+        alert("請輸入「班級」與「座號」再查詢！");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '正在連線雲端查詢中...';
+      resBox.classList.add('hidden');
+
+      try {
+        const url = `${GAS_WEB_APP_URL}?className=${encodeURIComponent(c)}&seatNumber=${encodeURIComponent(s)}`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        resBox.classList.remove('hidden');
+
+        if (data.status === 'found') {
+          resBox.className = 'mt-6 p-5 rounded-xl border border-emerald-300 bg-emerald-50 text-slate-800 space-y-2';
+          resBox.innerHTML = `
+            <div class="font-bold text-emerald-800 text-base flex items-center gap-2">
+              <span>🎉</span> 查到繳交紀錄！
+            </div>
+            <p class="text-sm"><strong>學生：</strong>${c} 班 ${s} 號 ${data.studentName}</p>
+            <p class="text-sm"><strong>最近上傳時間：</strong>${data.timestamp}</p>
+            <div class="pt-2 border-t border-emerald-200 text-sm space-y-1">
+              <p>🎵 作業一（台語歌曲）：${data.task1Done ? '<span class="text-emerald-700 font-bold">✅ 已繳交</span>' : '<span class="text-rose-600 font-bold">❌ 尚未繳交</span>'}</p>
+              <p>📞 作業二（台語唸電話號碼）：${data.task2Done ? '<span class="text-emerald-700 font-bold">✅ 已繳交</span>' : '<span class="text-rose-600 font-bold">❌ 尚未繳交</span>'}</p>
+            </div>
+          `;
+        } else if (data.status === 'not_found') {
+          resBox.className = 'mt-6 p-5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900';
+          resBox.innerHTML = `
+            <p class="font-bold text-base">⚠️ 尚未查到 ${c} 班 ${s} 號 的繳交紀錄</p>
+            <p class="text-xs mt-1">請確認班級與座號輸入格式是否與繳交時一致（例如座號是否有加 0），或切換至「繳交錄音作業」上傳檔案。</p>
+          `;
+        } else {
+          throw new Error(data.message || "查詢失敗");
+        }
+      } catch (err) {
+        resBox.classList.remove('hidden');
+        resBox.className = 'mt-6 p-5 rounded-xl border border-rose-300 bg-rose-50 text-rose-800 text-sm';
+        resBox.textContent = `查詢時發生錯誤：${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '查詢繳交狀態';
+      }
+    }
+  </script>
+</body>
+</html>
